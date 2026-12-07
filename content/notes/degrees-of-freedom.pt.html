@@ -1,0 +1,312 @@
+<p>“Graus de liberdade” aparece em todo lugar: no \(n-1\) da variância amostral, no \(n-p\) da regressão, no \((r-1)(c-1)\) do qui-quadrado, nos parâmetros da \(t\) e da \(F\). Quase sempre vem acompanhado de uma regra decorada (“perde um grau de liberdade para cada parâmetro estimado”) e quase nunca da razão. Neste artigo eu quero mostrar <strong>de onde vem a conta</strong>: por que estimar um parâmetro custa exatamente um grau de liberdade, por que impor uma restrição devolve um, o que acontece com o ajuste e com o erro em dados novos quando gastamos graus de liberdade, e como o conceito se estende para modelos em que eles nem são inteiros. Cada afirmação vem com a demonstração e com uma simulação para conferir.</p>
+
+<div class="note"><strong>Em uma frase.</strong> Graus de liberdade são o <strong>número de direções em que os dados ainda podem variar livremente</strong> depois de impostas as restrições. Estimar um parâmetro a partir dos próprios dados é impor uma restrição, e por isso consome uma direção.</div>
+
+<h2><span class="n">§1</span>A ideia: quantos números podem variar à vontade</h2>
+
+<p>Peça a alguém para escolher três números quaisquer. São três escolhas livres. Agora peça três números <strong>com média 10</strong>. A pessoa escolhe o primeiro (digamos 4) e o segundo (digamos 15), mas o terceiro já está decidido: tem que ser \(30 - 4 - 15 = 11\). A restrição “média igual a 10” tirou uma escolha. Sobram <strong>dois</strong> graus de liberdade.</p>
+
+<p>Em geral, se \(n\) números estão sujeitos a \(k\) restrições lineares independentes, sobram \(n-k\) graus de liberdade. A forma mais limpa de dizer isso é geométrica: o vetor \(\mathbf y = (y_1,\dots,y_n)\) é um ponto em \(\mathbb R^n\), e cada restrição linear independente o confina a um subespaço com uma dimensão a menos.</p>
+
+<div class="eq">\[ \text{graus de liberdade} = n - (\text{número de restrições lineares independentes}) = \dim(\text{subespaço onde o vetor pode estar}). \]<span class="tag-n">(1)</span></div>
+
+<p>Até aqui é só contagem. A parte interessante é perceber que <strong>estimar um parâmetro cria uma restrição</strong> sobre os resíduos, e que essa restrição tem um custo que dá para medir.</p>
+
+<h2><span class="n">§2</span>Por que estimar a média custa um grau de liberdade</h2>
+
+<h3>2.1 Os resíduos ganham uma restrição</h3>
+
+<p>Sejam \(Y_1,\dots,Y_n\) independentes com média \(\mu\) e variância \(\sigma^2\). Se eu conhecesse \(\mu\), os desvios \(Y_i - \mu\) seriam \(n\) números livres. Como não conheço, uso \(\bar Y\) no lugar, e os resíduos \(Y_i - \bar Y\) passam a obedecer</p>
+
+<div class="eq">\[ \sum_{i=1}^n (Y_i - \bar Y) = 0. \]<span class="tag-n">(2)</span></div>
+
+<p>É exatamente a situação dos três números com média fixa: conhecidos \(n-1\) resíduos, o último está determinado. Os resíduos vivem num subespaço de dimensão \(n-1\).</p>
+
+<h3>2.2 A conta: por que o divisor é \(n-1\)</h3>
+
+<p>Some e subtraia \(\bar Y\) dentro de cada desvio em relação a \(\mu\):</p>
+
+<div class="eq">\[ \sum_{i=1}^n (Y_i-\mu)^2 = \sum_{i=1}^n (Y_i-\bar Y)^2 + 2(\bar Y-\mu)\underbrace{\sum_{i=1}^n (Y_i-\bar Y)}_{=\,0} + n(\bar Y-\mu)^2. \]</div>
+
+<p>O termo cruzado some justamente por causa da restrição (2). Chamando \(SQ = \sum (Y_i-\bar Y)^2\):</p>
+
+<div class="eq">\[ \sum_{i=1}^n (Y_i-\mu)^2 = SQ + n(\bar Y-\mu)^2. \]<span class="tag-n">(3)</span></div>
+
+<p>Agora tomo a esperança dos dois lados. À esquerda, cada termo tem esperança \(\sigma^2\), então o total é \(n\sigma^2\). À direita, \(\mathbb E[n(\bar Y-\mu)^2] = n\operatorname{Var}(\bar Y) = n\cdot\sigma^2/n = \sigma^2\). Logo</p>
+
+<div class="eq">\[ n\sigma^2 = \mathbb E[SQ] + \sigma^2 \quad\Longrightarrow\quad \boxed{\ \mathbb E[SQ] = (n-1)\,\sigma^2\ } \]<span class="tag-n">(4)</span></div>
+
+<p>e por isso \(s^2 = SQ/(n-1)\) é não viesado para \(\sigma^2\), enquanto \(SQ/n\) subestima \(\sigma^2\) pelo fator \((n-1)/n\). Note que a demonstração não usou normalidade, só independência e variância finita. \(\blacksquare\)</p>
+
+<h3>2.3 A leitura: o ajuste “come” um pedaço do ruído</h3>
+
+<p>A equação (3) diz uma coisa que vale para <em>toda</em> amostra, não só em média: \(SQ \le \sum (Y_i-\mu)^2\). Isso acontece porque \(\bar Y\) é exatamente o número \(c\) que minimiza \(\sum (Y_i - c)^2\). Quando eu meço a dispersão em torno de um centro que foi <strong>escolhido para ficar perto dos dados</strong>, a dispersão parece menor do que é. O déficit é \(n(\bar Y-\mu)^2\), e a esperança dele é exatamente \(\sigma^2\): uma unidade de variância, que corresponde a uma dimensão do ruído absorvida pelo ajuste.</p>
+
+<p>Esse é o sentido preciso de “perder um grau de liberdade”: <strong>a parte do ruído que caiu na direção que o parâmetro consegue mexer foi incorporada à estimativa e desapareceu dos resíduos</strong>. Os resíduos só enxergam o ruído das direções que sobraram.</p>
+
+<h3>2.4 A geometria</h3>
+
+<p>Escreva \(\mathbf y = \bar y\,\mathbf 1 + (\mathbf y - \bar y\,\mathbf 1)\). O primeiro pedaço é a projeção ortogonal de \(\mathbf y\) na reta gerada por \(\mathbf 1 = (1,\dots,1)\), de dimensão 1. O segundo é a projeção no complemento ortogonal dessa reta, de dimensão \(n-1\). O mesmo vale para o vetor de erros \(\boldsymbol\varepsilon = \mathbf y - \mu\mathbf 1\), e por Pitágoras</p>
+
+<div class="eq">\[ \|\boldsymbol\varepsilon\|^2 = \underbrace{\|\mathbf P_{\mathbf 1}\boldsymbol\varepsilon\|^2}_{n(\bar y-\mu)^2} + \underbrace{\|(\mathbf I-\mathbf P_{\mathbf 1})\boldsymbol\varepsilon\|^2}_{SQ}. \]</div>
+
+<p>Como os erros são independentes e de mesma variância, o vetor \(\boldsymbol\varepsilon\) não tem direção preferida: em <strong>qualquer</strong> direção unitária, sua componente tem variância \(\sigma^2\). Um subespaço de dimensão \(d\) captura, em média, \(d\,\sigma^2\) do ruído. A reta de \(\mathbf 1\) captura \(\sigma^2\); o complemento captura \((n-1)\sigma^2\). Graus de liberdade são, literalmente, <strong>dimensões</strong>.</p>
+
+<p>Se além disso os erros são normais, \(SQ/\sigma^2\) é uma soma de \(n-1\) quadrados de normais padrão independentes (as coordenadas de \(\boldsymbol\varepsilon/\sigma\) numa base ortonormal do complemento), ou seja, \(SQ/\sigma^2 \sim \chi^2_{n-1}\). O parâmetro da qui-quadrado é o número de dimensões.</p>
+
+<h3>2.5 Conferência numérica</h3>
+
+<p>Simulei 100 mil amostras de tamanho \(n=5\) de uma \(N(0,1)\) e calculei três estimadores de \(\sigma^2 = 1\):</p>
+
+<div class="tbl-wrap"><table class="txt"><thead><tr><th scope=col>Estimador</th><th scope=col>Graus de liberdade</th><th scope=col>Média na simulação</th><th scope=col>Teoria</th></tr></thead><tbody>
+<tr><td>\(\sum (y_i-\bar y)^2 / n\)</td><td>4, mas dividido por 5</td><td>0,801</td><td>\(4/5 = 0{,}8\)</td></tr>
+<tr><td>\(\sum (y_i-\bar y)^2 / (n-1)\)</td><td>4</td><td>1,001</td><td>1</td></tr>
+<tr><td>\(\sum (y_i-\mu)^2 / n\), com \(\mu\) <strong>conhecido</strong></td><td>5</td><td>1,000</td><td>1</td></tr>
+</tbody></table></div>
+
+<p>A última linha é o contraponto importante: quando \(\mu\) é conhecido, nada é estimado, nenhuma restrição é imposta aos desvios, e dividir por \(n\) é o certo. O grau de liberdade não se perde por causa da fórmula; ele se perde porque <strong>o centro foi estimado com os mesmos dados</strong>. A variância de \(SQ\) na simulação deu 8,02, contra \(2(n-1) = 8\) da \(\chi^2_4\).</p>
+
+<h2><span class="n">§3</span>Regressão: \(p\) parâmetros, \(p\) graus de liberdade</h2>
+
+<h3>3.1 O mesmo argumento, em \(p\) dimensões</h3>
+
+<p>No modelo linear \(\mathbf y = \mathbf X\boldsymbol\beta + \boldsymbol\varepsilon\), com \(\mathbf X\) de dimensão \(n\times p\) e posto \(p\), e \(\boldsymbol\varepsilon\) com média zero e covariância \(\sigma^2\mathbf I\), os valores ajustados são a projeção de \(\mathbf y\) no espaço das colunas de \(\mathbf X\):</p>
+
+<div class="eq">\[ \hat{\mathbf y} = \mathbf H\mathbf y,\qquad \mathbf H = \mathbf X(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top,\qquad \mathbf e = (\mathbf I-\mathbf H)\mathbf y = (\mathbf I-\mathbf H)\boldsymbol\varepsilon. \]<span class="tag-n">(5)</span></div>
+
+<p>A última igualdade vale porque \((\mathbf I-\mathbf H)\mathbf X = \mathbf 0\): os resíduos dependem só do ruído. As equações normais dizem que</p>
+
+<div class="eq">\[ \mathbf X^\top\mathbf e = \mathbf 0, \]</div>
+
+<p>que são \(p\) restrições lineares sobre os resíduos, uma por parâmetro. A restrição (2) da média é o caso \(p=1\), \(\mathbf X = \mathbf 1\).</p>
+
+<h3>3.2 A conta do traço</h3>
+
+<p>Para qualquer matriz simétrica \(\mathbf A\) e \(\boldsymbol\varepsilon\) com covariância \(\sigma^2\mathbf I\), \(\mathbb E[\boldsymbol\varepsilon^\top\mathbf A\boldsymbol\varepsilon] = \mathbb E[\operatorname{tr}(\mathbf A\boldsymbol\varepsilon\boldsymbol\varepsilon^\top)] = \operatorname{tr}(\mathbf A\,\sigma^2\mathbf I) = \sigma^2\operatorname{tr}(\mathbf A)\). Como \(\mathbf I-\mathbf H\) é simétrica e idempotente, \(\mathbf e^\top\mathbf e = \boldsymbol\varepsilon^\top(\mathbf I-\mathbf H)\boldsymbol\varepsilon\), e</p>
+
+<div class="eq">\[ \operatorname{tr}(\mathbf H) = \operatorname{tr}\big((\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf X\big) = \operatorname{tr}(\mathbf I_p) = p \quad\Longrightarrow\quad \boxed{\ \mathbb E[SQ_{\text{res}}] = \sigma^2(n-p)\ } \]<span class="tag-n">(6)</span></div>
+
+<p>O traço de uma projeção é a dimensão do espaço em que ela projeta. \(\mathbf H\) projeta num espaço de dimensão \(p\) e leva consigo \(p\sigma^2\) de ruído; \(\mathbf I - \mathbf H\) projeta no complemento, de dimensão \(n-p\), e é tudo o que os resíduos enxergam. \(\blacksquare\)</p>
+
+<h3>3.3 O que decorre</h3>
+
+<ul>
+<li><strong>O estimador da variância</strong> é \(s^2 = SQ_{\text{res}}/(n-p)\), não viesado pela equação (6).</li>
+<li><strong>Com erros normais</strong>, \(SQ_{\text{res}}/\sigma^2\sim\chi^2_{n-p}\) e é independente de \(\hat{\boldsymbol\beta}\), porque \(\hat{\boldsymbol\beta}\) depende de \(\mathbf H\boldsymbol\varepsilon\) e os resíduos de \((\mathbf I-\mathbf H)\boldsymbol\varepsilon\), que vivem em subespaços ortogonais (teorema de Cochran).</li>
+<li><strong>Daí a \(t\) de Student.</strong> \((\hat\beta_j-\beta_j)/\widehat{\text{ep}}(\hat\beta_j)\) é uma normal padrão dividida pela raiz de uma \(\chi^2_{n-p}/(n-p)\) independente: \(t_{n-p}\). Os graus de liberdade da \(t\) são os graus de liberdade com que \(\sigma^2\) foi estimado.</li>
+</ul>
+
+<p>E por que poucos graus de liberdade deixam as caudas da \(t\) mais pesadas? Porque \(s^2\) é uma estimativa ruidosa de \(\sigma^2\): com erros normais, \(\operatorname{Var}(s^2) = 2\sigma^4/(n-p)\). Com poucas dimensões sobrando, às vezes \(s\) sai pequeno por acaso, a estatística \(t\) explode, e o valor crítico precisa ser maior para compensar:</p>
+
+<div class="tbl-wrap"><table><thead><tr><th scope=col>graus de liberdade</th><th scope=col>1</th><th scope=col>2</th><th scope=col>3</th><th scope=col>5</th><th scope=col>10</th><th scope=col>30</th><th scope=col>100</th><th scope=col>\(\infty\)</th></tr></thead><tbody>
+<tr><td>\(t_{0{,}975}\)</td><td>12,71</td><td>4,30</td><td>3,18</td><td>2,57</td><td>2,23</td><td>2,04</td><td>1,98</td><td>1,96</td></tr>
+</tbody></table></div>
+
+<h2><span class="n">§4</span>Mais parâmetros: gastando graus de liberdade</h2>
+
+<p>Para ver o efeito de cada parâmetro a mais isolado de qualquer sinal real, montei o pior cenário possível: \(n = 20\) observações de <strong>ruído puro</strong>, \(y_i \sim N(0,1)\), e uma regressão com intercepto e \(p-1\) covariáveis que também são ruído puro, sem relação nenhuma com \(y\). Variei \(p\) de 1 a 20 e repeti 20 mil vezes para cada \(p\). Além do ajuste, gerei um segundo \(y\) com as mesmas covariáveis e um ruído novo, para medir o erro em dados que o modelo não viu.</p>
+
+<div class="tbl-wrap"><table><thead><tr><th scope=col>\(p\)</th><th scope=col>\(SQ_{\text{res}}\) médio</th><th scope=col>\(n-p\)</th><th scope=col>\(R^2\) médio</th><th scope=col>\(\frac{p-1}{n-1}\)</th><th scope=col>erro de treino \(SQ_{\text{res}}/n\)</th><th scope=col>erro em dados novos</th><th scope=col>\(\frac{n+p}{n}\)</th></tr></thead><tbody>
+<tr><td>1</td><td>19,06</td><td>19</td><td>0,000</td><td>0,000</td><td>0,953</td><td>1,048</td><td>1,050</td></tr>
+<tr><td>2</td><td>17,97</td><td>18</td><td>0,053</td><td>0,053</td><td>0,898</td><td>1,100</td><td>1,100</td></tr>
+<tr><td>5</td><td>15,02</td><td>15</td><td>0,210</td><td>0,211</td><td>0,751</td><td>1,250</td><td>1,250</td></tr>
+<tr><td>10</td><td>10,00</td><td>10</td><td>0,474</td><td>0,474</td><td>0,500</td><td>1,504</td><td>1,500</td></tr>
+<tr><td>15</td><td>4,99</td><td>5</td><td>0,737</td><td>0,737</td><td>0,249</td><td>1,742</td><td>1,750</td></tr>
+<tr><td>19</td><td>1,00</td><td>1</td><td>0,948</td><td>0,947</td><td>0,050</td><td>1,946</td><td>1,950</td></tr>
+<tr><td>20</td><td>0,00</td><td>0</td><td>1,000</td><td>1,000</td><td>0,000</td><td>2,002</td><td>2,000</td></tr>
+</tbody></table></div>
+
+<figure class="panel">
+  <div class="panel-h"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>erro médio por observação × número de parâmetros</span><span>simulação · 20 mil repetições por p</span></div>
+  <div class="panel-b chart">
+<svg viewBox="0 0 640 336" role="img" aria-label="Cada parâmetro sem sinal tira σ²/n do treino e põe σ²/n nos dados novos">
+  <text x="0" y="18" class="t-strong" style="font-size:13px">Cada parâmetro sem sinal tira σ²/n do treino e põe σ²/n nos dados novos</text>
+  <text x="0" y="36">n = 20, y e covariáveis são ruído puro, σ² = 1 · pontos: simulação · linhas: teoria</text>
+  <g transform="translate(0 52)"><line x1="0" x2="18" y1="0" y2="0" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="5 3"/><circle cx="9" cy="0" r="4" fill="var(--c-amber)"/><text x="24" y="4">dados novos</text><line x1="130" x2="148" y1="0" y2="0" stroke="var(--c-teal)" stroke-width="2"/><circle cx="139" cy="0" r="4" fill="var(--c-teal)"/><text x="154" y="4">treino</text><line x1="240" x2="258" y1="0" y2="0" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="2 3"/><text x="264" y="4">σ² verdadeiro</text></g>
+  <line x1="64" x2="500" y1="290.0" y2="290.0" stroke="var(--line)"/>
+  <text x="56" y="294.0" text-anchor="end">0,0</text>
+  <line x1="64" x2="500" y1="237.6" y2="237.6" stroke="var(--line)"/>
+  <text x="56" y="241.6" text-anchor="end">0,5</text>
+  <line x1="64" x2="500" y1="185.2" y2="185.2" stroke="var(--line)"/>
+  <text x="56" y="189.2" text-anchor="end">1,0</text>
+  <line x1="64" x2="500" y1="132.9" y2="132.9" stroke="var(--line)"/>
+  <text x="56" y="136.9" text-anchor="end">1,5</text>
+  <line x1="64" x2="500" y1="80.5" y2="80.5" stroke="var(--line)"/>
+  <text x="56" y="84.5" text-anchor="end">2,0</text>
+  <line x1="64" x2="500" y1="290" y2="290" class="ax"/>
+  <text x="64.0" y="306" text-anchor="middle">1</text>
+  <text x="155.8" y="306" text-anchor="middle">5</text>
+  <text x="270.5" y="306" text-anchor="middle">10</text>
+  <text x="385.3" y="306" text-anchor="middle">15</text>
+  <text x="500.0" y="306" text-anchor="middle">20</text>
+  <text x="282" y="326" text-anchor="middle">número de parâmetros p (com intercepto)</text>
+  <line x1="64" x2="500" y1="185.2" y2="185.2" stroke="var(--text-3)" stroke-dasharray="2 3"/>
+  <line x1="64.0" y1="180.0" x2="500.0" y2="80.5" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="64.0" y1="190.5" x2="500.0" y2="290.0" stroke="var(--c-teal)" stroke-width="2"/>
+  <line x1="282.5" x2="282.5" y1="132.9" y2="237.6" stroke="var(--text-2)"/><line x1="278.5" x2="286.5" y1="132.9" y2="132.9" stroke="var(--text-2)"/><line x1="278.5" x2="286.5" y1="237.6" y2="237.6" stroke="var(--text-2)"/>
+  <text x="290.5" y="201.2" class="t-strong">2pσ²/n = 1</text>
+  <g fill="var(--c-amber)" stroke="var(--bg-raised)" stroke-width="2">
+    <circle cx="64.0" cy="180.2" r="4.5"><title>p = 1 · dados novos: 1,048</title></circle>
+    <circle cx="86.9" cy="174.8" r="4.5"><title>p = 2 · dados novos: 1,100</title></circle>
+    <circle cx="109.9" cy="169.3" r="4.5"><title>p = 3 · dados novos: 1,152</title></circle>
+    <circle cx="132.8" cy="164.2" r="4.5"><title>p = 4 · dados novos: 1,201</title></circle>
+    <circle cx="155.8" cy="159.0" r="4.5"><title>p = 5 · dados novos: 1,250</title></circle>
+    <circle cx="178.7" cy="154.1" r="4.5"><title>p = 6 · dados novos: 1,297</title></circle>
+    <circle cx="201.7" cy="148.8" r="4.5"><title>p = 7 · dados novos: 1,348</title></circle>
+    <circle cx="224.6" cy="143.6" r="4.5"><title>p = 8 · dados novos: 1,397</title></circle>
+    <circle cx="247.6" cy="137.9" r="4.5"><title>p = 9 · dados novos: 1,452</title></circle>
+    <circle cx="270.5" cy="132.4" r="4.5"><title>p = 10 · dados novos: 1,504</title></circle>
+    <circle cx="293.5" cy="127.3" r="4.5"><title>p = 11 · dados novos: 1,553</title></circle>
+    <circle cx="316.4" cy="122.5" r="4.5"><title>p = 12 · dados novos: 1,599</title></circle>
+    <circle cx="339.4" cy="118.2" r="4.5"><title>p = 13 · dados novos: 1,640</title></circle>
+    <circle cx="362.3" cy="112.4" r="4.5"><title>p = 14 · dados novos: 1,695</title></circle>
+    <circle cx="385.3" cy="107.5" r="4.5"><title>p = 15 · dados novos: 1,742</title></circle>
+    <circle cx="408.2" cy="101.6" r="4.5"><title>p = 16 · dados novos: 1,798</title></circle>
+    <circle cx="431.2" cy="96.5" r="4.5"><title>p = 17 · dados novos: 1,847</title></circle>
+    <circle cx="454.1" cy="90.2" r="4.5"><title>p = 18 · dados novos: 1,907</title></circle>
+    <circle cx="477.1" cy="86.1" r="4.5"><title>p = 19 · dados novos: 1,946</title></circle>
+    <circle cx="500.0" cy="80.3" r="4.5"><title>p = 20 · dados novos: 2,002</title></circle>
+  </g>
+  <g fill="var(--c-teal)" stroke="var(--bg-raised)" stroke-width="2">
+    <circle cx="64.0" cy="190.2" r="4.5"><title>p = 1 · treino: 0,953</title></circle>
+    <circle cx="86.9" cy="195.9" r="4.5"><title>p = 2 · treino: 0,898</title></circle>
+    <circle cx="109.9" cy="200.8" r="4.5"><title>p = 3 · treino: 0,851</title></circle>
+    <circle cx="132.8" cy="206.3" r="4.5"><title>p = 4 · treino: 0,799</title></circle>
+    <circle cx="155.8" cy="211.3" r="4.5"><title>p = 5 · treino: 0,751</title></circle>
+    <circle cx="178.7" cy="216.8" r="4.5"><title>p = 6 · treino: 0,699</title></circle>
+    <circle cx="201.7" cy="221.8" r="4.5"><title>p = 7 · treino: 0,651</title></circle>
+    <circle cx="224.6" cy="227.2" r="4.5"><title>p = 8 · treino: 0,599</title></circle>
+    <circle cx="247.6" cy="232.4" r="4.5"><title>p = 9 · treino: 0,550</title></circle>
+    <circle cx="270.5" cy="237.6" r="4.5"><title>p = 10 · treino: 0,500</title></circle>
+    <circle cx="293.5" cy="242.9" r="4.5"><title>p = 11 · treino: 0,450</title></circle>
+    <circle cx="316.4" cy="248.2" r="4.5"><title>p = 12 · treino: 0,399</title></circle>
+    <circle cx="339.4" cy="253.3" r="4.5"><title>p = 13 · treino: 0,350</title></circle>
+    <circle cx="362.3" cy="258.6" r="4.5"><title>p = 14 · treino: 0,300</title></circle>
+    <circle cx="385.3" cy="263.9" r="4.5"><title>p = 15 · treino: 0,249</title></circle>
+    <circle cx="408.2" cy="269.2" r="4.5"><title>p = 16 · treino: 0,199</title></circle>
+    <circle cx="431.2" cy="274.4" r="4.5"><title>p = 17 · treino: 0,149</title></circle>
+    <circle cx="454.1" cy="279.4" r="4.5"><title>p = 18 · treino: 0,101</title></circle>
+    <circle cx="477.1" cy="284.8" r="4.5"><title>p = 19 · treino: 0,050</title></circle>
+    <circle cx="500.0" cy="290.0" r="4.5"><title>p = 20 · treino: 0,000</title></circle>
+  </g>
+  <text x="510" y="84.5" class="t-strong">dados novos · 2,00</text>
+  <text x="510" y="294.0" class="t-strong">treino · 0</text>
+</svg>
+  </div>
+  <figcaption style="padding:0 18px 16px">Os pontos são as médias simuladas; as linhas, \((n+p)/n\) e \((n-p)/n\). As duas curvas partem de \(\sigma^2 = 1\) e se afastam na mesma velocidade: em \(p = 10\) a distância já é \(2p\sigma^2/n = 1\); em \(p = n\) o treino chega a zero e o erro em dados novos dobra.</figcaption>
+</figure>
+
+<p>Quatro coisas aparecem na tabela, e todas são consequências diretas das §2 e §3:</p>
+
+<ol>
+<li><strong>Cada parâmetro tira exatamente \(\sigma^2\) da soma de quadrados dos resíduos</strong>, mesmo sendo ruído puro. É a equação (6): \(SQ_{\text{res}}\) cai em linha reta, de 19 até 0.</li>
+<li><strong>O \(R^2\) sobe sem haver sinal nenhum.</strong> Sob ruído puro, \(R^2\) tem distribuição \(\text{Beta}\big(\tfrac{p-1}{2}, \tfrac{n-p}{2}\big)\), de média \((p-1)/(n-1)\). Com 10 covariáveis inúteis em 20 observações, o modelo “explica” 47% da variância em média.</li>
+<li><strong>Com \(p = n\), o ajuste é perfeito e não sobra nada.</strong> \(SQ_{\text{res}} = 0\), \(R^2 = 1\) e \(s^2 = 0/0\). Não há nenhuma dimensão sobrando para estimar o ruído: o modelo tem tantos parâmetros quanto dados e reproduz qualquer \(\mathbf y\), inclusive o ruído. Não dá para fazer inferência alguma.</li>
+<li><strong>O erro em dados novos sobe na mesma proporção em que o de treino cai.</strong> Esse é o custo real de gastar graus de liberdade.</li>
+</ol>
+
+<h3>4.1 A demonstração do item 4: o otimismo</h3>
+
+<p>Seja \(\mathbf y^* = \mathbf X\boldsymbol\beta + \boldsymbol\varepsilon^*\) uma nova resposta com as mesmas covariáveis e ruído independente. Como \(\hat{\mathbf y} = \mathbf X\boldsymbol\beta + \mathbf H\boldsymbol\varepsilon\), o erro de previsão é \(\mathbf y^* - \hat{\mathbf y} = \boldsymbol\varepsilon^* - \mathbf H\boldsymbol\varepsilon\), e os dois pedaços são independentes:</p>
+
+<div class="eq">\[ \mathbb E\|\mathbf y^*-\hat{\mathbf y}\|^2 = \mathbb E\|\boldsymbol\varepsilon^*\|^2 + \mathbb E\|\mathbf H\boldsymbol\varepsilon\|^2 = n\sigma^2 + p\sigma^2. \]</div>
+
+<p>Comparando com o erro de treino, \(\mathbb E\|\mathbf y-\hat{\mathbf y}\|^2 = (n-p)\sigma^2\):</p>
+
+<div class="eq">\[ \underbrace{\frac{(n+p)\,\sigma^2}{n}}_{\text{dados novos}} - \underbrace{\frac{(n-p)\,\sigma^2}{n}}_{\text{treino}} = \frac{2p\,\sigma^2}{n}. \]<span class="tag-n">(7)</span></div>
+
+<p>Os \(p\sigma^2\) que o ajuste “comeu” do ruído aparecem duas vezes: somem do erro de treino e reaparecem no erro em dados novos, porque o modelo aprendeu um ruído que não vai se repetir. O mesmo parâmetro que melhora o ajuste em \(\sigma^2/n\) piora a previsão em \(\sigma^2/n\), quando ele não carrega sinal.</p>
+
+<h3>4.2 As correções que usam essa conta</h3>
+
+<p>Boa parte das ferramentas clássicas de escolha de modelo é exatamente a equação (7) virada em fórmula:</p>
+
+<ul>
+<li><strong>\(R^2\) ajustado:</strong> \(1 - \dfrac{SQ_{\text{res}}/(n-p)}{SQ_{\text{tot}}/(n-1)}\). Troca somas de quadrados por variâncias com os graus de liberdade certos; sob ruído puro, fica em torno de zero em vez de subir com \(p\).</li>
+<li><strong>\(C_p\) de Mallows:</strong> \(\dfrac{SQ_{\text{res}}}{n} + \dfrac{2p\,\hat\sigma^2}{n}\). Soma ao erro de treino o otimismo estimado e vira uma estimativa do erro em dados novos.</li>
+<li><strong>AIC:</strong> \(-2\ell(\hat{\boldsymbol\theta}) + 2p\). A mesma penalidade de \(2\) por parâmetro, agora na escala da log-verossimilhança e para qualquer modelo regular.</li>
+</ul>
+
+<p>Graus de liberdade funcionam, então, como uma <strong>moeda</strong>: o ajuste compra redução de erro de treino com eles, e as penalidades cobram o preço de volta.</p>
+
+<h2><span class="n">§5</span>Menos parâmetros: restrições devolvem graus de liberdade</h2>
+
+<h3>5.1 O teste \(F\) como contabilidade</h3>
+
+<p>Impor uma restrição é o movimento contrário. Considere \(q\) restrições lineares independentes \(\mathbf C\boldsymbol\beta = \mathbf 0\) (por exemplo, \(\beta_3 = \beta_4 = 0\), ou \(\beta_1 = \beta_2\)). O modelo restrito tem \(p-q\) parâmetros livres e seus resíduos têm \(n-p+q\) graus de liberdade. O espaço do modelo restrito, de dimensão \(p-q\), está contido no do modelo completo, de dimensão \(p\), e a diferença entre as somas de quadrados é a projeção de \(\mathbf y\) no pedaço de dimensão \(q\) entre eles:</p>
+
+<div class="eq">\[ SQ_{\text{res},0} - SQ_{\text{res},1} = \|(\mathbf H_1-\mathbf H_0)\,\mathbf y\|^2,\qquad \operatorname{tr}(\mathbf H_1-\mathbf H_0) = p - (p-q) = q. \]</div>
+
+<p>Se as restrições forem verdadeiras, esse pedaço só contém ruído, e pela mesma conta do traço tem esperança \(q\sigma^2\). Com erros normais, é \(\sigma^2\chi^2_q\), independente de \(SQ_{\text{res},1}\). Daí a estatística</p>
+
+<div class="eq">\[ F = \frac{\big(SQ_{\text{res},0}-SQ_{\text{res},1}\big)/q}{SQ_{\text{res},1}/(n-p)} \sim F_{q,\;n-p}. \]<span class="tag-n">(8)</span></div>
+
+<p>Os dois parâmetros da \(F\) são as duas contas de dimensão: \(q\) graus de liberdade devolvidos pelas restrições no numerador e \(n-p\) que sobraram para estimar o ruído no denominador. Para conferir, simulei \(n=30\), \(p=5\) e \(q=2\) restrições verdadeiras, 20 mil vezes: a diferença média entre as somas de quadrados deu 1,98 (teoria: \(q\sigma^2 = 2\)), \(SQ_{\text{res},1}\) médio deu 25,07 (teoria: \(n-p = 25\)) e o teste rejeitou \(H_0\) em 4,74% das vezes ao nível de 5%.</p>
+
+<h3>5.2 A mesma contabilidade em lugares conhecidos</h3>
+
+<div class="tbl-wrap"><table class="txt"><thead><tr><th scope=col>Situação</th><th scope=col>Dimensões</th><th scope=col>O que é estimado ou restrito</th><th scope=col>Graus de liberdade</th></tr></thead><tbody>
+<tr><td>Variância com \(\mu\) conhecido</td><td>\(n\)</td><td>nada</td><td>\(n\)</td></tr>
+<tr><td>Variância amostral</td><td>\(n\)</td><td>a média</td><td>\(n-1\)</td></tr>
+<tr><td>Regressão com \(p\) coeficientes</td><td>\(n\)</td><td>\(p\) coeficientes</td><td>\(n-p\)</td></tr>
+<tr><td>ANOVA com \(k\) grupos</td><td>\(n\)</td><td>média geral; \(k\) médias de grupo</td><td>total \(n-1\) = entre \(k-1\) + dentro \(n-k\)</td></tr>
+<tr><td>Qui-quadrado de independência, tabela \(r\times c\)</td><td>\(rc\) caselas</td><td>total fixo (1), margens de linha (\(r-1\)), margens de coluna (\(c-1\))</td><td>\(rc - 1 - (r-1) - (c-1) = (r-1)(c-1)\)</td></tr>
+<tr><td>Qui-quadrado de aderência a uma distribuição com \(m\) parâmetros estimados, \(K\) classes</td><td>\(K\) classes</td><td>total fixo (1) e \(m\) parâmetros</td><td>\(K-1-m\)</td></tr>
+</tbody></table></div>
+
+<p>A linha do qui-quadrado tem uma história boa. Karl Pearson usava \(rc-1\) graus de liberdade para a tabela de contingência, sem descontar as margens estimadas. Fisher mostrou em 1922 que as margens estimadas são restrições e que o certo é \((r-1)(c-1)\). Numa tabela \(2\times 2\), a diferença é entre 3 graus de liberdade e 1, o que muda completamente o p-valor. Foi uma das primeiras vezes em que “parâmetro estimado = grau de liberdade perdido” virou regra explícita.</p>
+
+<h2><span class="n">§6</span>Quando os graus de liberdade não são inteiros</h2>
+
+<h3>6.1 A definição geral</h3>
+
+<p>A contagem “\(n\) menos o número de parâmetros” depende de o ajuste ser uma projeção. Para métodos que encolhem, suavizam ou selecionam, ela deixa de funcionar, e a definição que generaliza é a de Efron (1986):</p>
+
+<div class="eq">\[ \text{gl}(\hat{\mathbf y}) = \frac{1}{\sigma^2}\sum_{i=1}^n \operatorname{Cov}(\hat y_i,\ y_i). \]<span class="tag-n">(9)</span></div>
+
+<p>Ela mede <strong>o quanto cada valor ajustado segue a sua própria observação</strong>. Se o ajuste ignora \(y_i\), a covariância é zero; se copia \(y_i\), é \(\sigma^2\). Na regressão linear, \(\operatorname{Cov}(\mathbf H\mathbf y, \mathbf y) = \sigma^2\mathbf H\), e (9) dá \(\operatorname{tr}(\mathbf H) = p\), recuperando a contagem de antes. E o resultado do otimismo continua valendo com essa definição: para perda quadrática, a diferença esperada entre o erro em dados novos e o de treino é \(2\sigma^2\,\text{gl}/n\), a equação (7) com \(\text{gl}\) no lugar de \(p\).</p>
+
+<h3>6.2 Ridge: graus de liberdade contínuos</h3>
+
+<p>Para qualquer suavizador linear \(\hat{\mathbf y} = \mathbf S\mathbf y\), a definição (9) dá \(\text{gl} = \operatorname{tr}(\mathbf S)\). Na regressão ridge, com \(d_1,\dots,d_p\) os valores singulares de \(\mathbf X\),</p>
+
+<div class="eq">\[ \text{gl}(\lambda) = \operatorname{tr}\big(\mathbf X(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\big) = \sum_{j=1}^p \frac{d_j^2}{d_j^2+\lambda}. \]</div>
+
+<p>Cada direção conta entre 0 e 1: inteira se \(\lambda\) é pequeno perto de \(d_j^2\), quase nada se é grande. Numa matriz \(\mathbf X\) simulada de \(50\times 10\), os graus de liberdade efetivos ficam assim:</p>
+
+<div class="tbl-wrap"><table><thead><tr><th scope=col>\(\lambda\)</th><th scope=col>0</th><th scope=col>1</th><th scope=col>10</th><th scope=col>50</th><th scope=col>200</th><th scope=col>1000</th></tr></thead><tbody>
+<tr><td>gl efetivos</td><td>10,00</td><td>9,75</td><td>8,02</td><td>4,66</td><td>1,89</td><td>0,46</td></tr>
+</tbody></table></div>
+
+<p>É assim que um hiperparâmetro contínuo controla a complexidade: em vez de escolher quantos parâmetros usar, ele decide <strong>quanto</strong> de cada direção o ajuste pode absorver. Splines suavizadoras e loess funcionam igual, e é comum fixar a suavização pelo número de graus de liberdade efetivos em vez do \(\lambda\). Escrevi mais sobre como escolher esses valores em <a href="{note:hyperparameters}">Hiperparâmetros para estatísticos</a>.</p>
+
+<h3>6.3 Onde a contagem ingênua engana</h3>
+
+<ul>
+<li><strong>Seleção de variáveis.</strong> Se eu testo 50 covariáveis e fico com as 3 melhores, o modelo final tem 3 coeficientes, mas gastou bem mais que 3 graus de liberdade: a escolha também usou os dados. Pela definição (9), os valores ajustados seguem \(\mathbf y\) muito mais do que um modelo de 3 parâmetros fixos seguiria. Ye (1998) chamou isso de graus de liberdade generalizados. O \(R^2\) e os p-valores do modelo final, calculados como se as 3 tivessem sido escolhidas antes, são otimistas.</li>
+<li><strong>Lasso.</strong> Aqui a surpresa é a favor: apesar de também selecionar variáveis, o número de coeficientes não nulos é um estimador não viesado dos graus de liberdade do lasso (Zou, Hastie e Tibshirani, 2007). O encolhimento compensa exatamente a seleção.</li>
+<li><strong>Modelos mistos.</strong> Com efeitos aleatórios, não há uma contagem exata para o denominador dos testes \(t\) e \(F\), e se usam aproximações (Satterthwaite, Kenward–Roger) que dão graus de liberdade fracionários.</li>
+<li><strong>MLG.</strong> A deviance residual tem \(n-p\) graus de liberdade, mas a aproximação \(\chi^2_{n-p}\) é assintótica, e para dados binários individuais ela nem vale.</li>
+</ul>
+
+<h2><span class="n">§7</span>Resumo</h2>
+
+<ol>
+<li><strong>Grau de liberdade é dimensão.</strong> É o número de direções em que o vetor de dados (ou de resíduos) ainda pode variar.</li>
+<li><strong>Estimar um parâmetro com os próprios dados impõe uma restrição aos resíduos</strong> (\(\sum e_i = 0\), \(\mathbf X^\top\mathbf e = \mathbf 0\)) e tira uma dimensão deles.</li>
+<li><strong>Essa dimensão leva junto, em média, exatamente \(\sigma^2\) do ruído.</strong> Por isso o divisor é \(n-p\), e não \(n\). O mesmo número reaparece como parâmetro da \(\chi^2\), da \(t\) e da \(F\).</li>
+<li><strong>Restrições verdadeiras devolvem graus de liberdade</strong> e são o que o teste \(F\) mede. Conhecer um parâmetro em vez de estimá-lo é a restrição mais simples.</li>
+<li><strong>Gastar graus de liberdade tem preço:</strong> cada um reduz o erro de treino em \(\sigma^2/n\) e, se não carregar sinal, aumenta o erro em dados novos na mesma medida. \(R^2\) ajustado, \(C_p\) e AIC são essa conta.</li>
+<li><strong>Fora das projeções,</strong> graus de liberdade são \(\sum\operatorname{Cov}(\hat y_i, y_i)/\sigma^2\), podem ser fracionários (ridge, splines) e podem ser bem maiores que o número de coeficientes (seleção de variáveis).</li>
+</ol>
+
+<h2><span class="n">§8</span>Para ir além</h2>
+
+<ul>
+<li>H. M. Walker (1940). <em>Degrees of freedom</em>. Journal of Educational Psychology, 31(4), 253–269. Uma explicação clássica e geométrica do conceito.</li>
+<li>R. A. Fisher (1922). <em>On the interpretation of χ² from contingency tables, and the calculation of P</em>. Journal of the Royal Statistical Society, 85(1), 87–94. A correção dos graus de liberdade do qui-quadrado.</li>
+<li>B. Efron (1986). <em>How biased is the apparent error rate of a prediction rule?</em> Journal of the American Statistical Association, 81(394), 461–470. A definição pela covariância e o otimismo.</li>
+<li>J. Ye (1998). <em>On measuring and correcting the effects of data mining and model selection</em>. Journal of the American Statistical Association, 93(441), 120–131.</li>
+<li>H. Zou, T. Hastie e R. Tibshirani (2007). <em>On the “degrees of freedom” of the lasso</em>. The Annals of Statistics, 35(5), 2173–2192.</li>
+<li>T. Hastie, R. Tibshirani e J. Friedman (2009). <em>The Elements of Statistical Learning</em>, 2ª ed., seções 3.4 e 7.4–7.6. Springer.</li>
+</ul>

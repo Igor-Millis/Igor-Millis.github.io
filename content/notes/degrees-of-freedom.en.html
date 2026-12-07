@@ -1,0 +1,312 @@
+<p>“Degrees of freedom” shows up everywhere: in the \(n-1\) of the sample variance, the \(n-p\) of regression, the \((r-1)(c-1)\) of the chi-square test, the parameters of the \(t\) and \(F\) distributions. It almost always comes with a memorised rule (“you lose one degree of freedom for every parameter you estimate”) and almost never with the reason. In this article I want to show <strong>where the count comes from</strong>: why estimating a parameter costs exactly one degree of freedom, why imposing a constraint gives one back, what happens to the fit and to the error on new data as degrees of freedom are spent, and how the concept extends to models where they are not even whole numbers. Every claim comes with a proof and a simulation to check it.</p>
+
+<div class="note"><strong>In one sentence.</strong> Degrees of freedom are the <strong>number of directions in which the data can still vary freely</strong> once the constraints are imposed. Estimating a parameter from the data themselves imposes a constraint, and so it uses up one direction.</div>
+
+<h2><span class="n">§1</span>The idea: how many numbers are free to vary</h2>
+
+<p>Ask someone to pick any three numbers. That is three free choices. Now ask for three numbers <strong>with mean 10</strong>. They pick the first (say 4) and the second (say 15), but the third is already decided: it has to be \(30 - 4 - 15 = 11\). The constraint “mean equals 10” removed one choice. <strong>Two</strong> degrees of freedom are left.</p>
+
+<p>In general, if \(n\) numbers are subject to \(k\) independent linear constraints, \(n-k\) degrees of freedom remain. The cleanest way to say this is geometric: the vector \(\mathbf y = (y_1,\dots,y_n)\) is a point in \(\mathbb R^n\), and each independent linear constraint confines it to a subspace with one dimension fewer.</p>
+
+<div class="eq">\[ \text{degrees of freedom} = n - (\text{number of independent linear constraints}) = \dim(\text{subspace the vector can live in}). \]<span class="tag-n">(1)</span></div>
+
+<p>So far this is just counting. The interesting part is seeing that <strong>estimating a parameter creates a constraint</strong> on the residuals, and that the constraint has a cost you can measure.</p>
+
+<h2><span class="n">§2</span>Why estimating the mean costs one degree of freedom</h2>
+
+<h3>2.1 The residuals acquire a constraint</h3>
+
+<p>Let \(Y_1,\dots,Y_n\) be independent with mean \(\mu\) and variance \(\sigma^2\). If I knew \(\mu\), the deviations \(Y_i - \mu\) would be \(n\) free numbers. Since I don't, I use \(\bar Y\) instead, and the residuals \(Y_i - \bar Y\) now obey</p>
+
+<div class="eq">\[ \sum_{i=1}^n (Y_i - \bar Y) = 0. \]<span class="tag-n">(2)</span></div>
+
+<p>This is exactly the three-numbers-with-a-fixed-mean situation: once \(n-1\) residuals are known, the last one is determined. The residuals live in a subspace of dimension \(n-1\).</p>
+
+<h3>2.2 The algebra: why the divisor is \(n-1\)</h3>
+
+<p>Add and subtract \(\bar Y\) inside each deviation from \(\mu\):</p>
+
+<div class="eq">\[ \sum_{i=1}^n (Y_i-\mu)^2 = \sum_{i=1}^n (Y_i-\bar Y)^2 + 2(\bar Y-\mu)\underbrace{\sum_{i=1}^n (Y_i-\bar Y)}_{=\,0} + n(\bar Y-\mu)^2. \]</div>
+
+<p>The cross term vanishes precisely because of constraint (2). Writing \(SS = \sum (Y_i-\bar Y)^2\):</p>
+
+<div class="eq">\[ \sum_{i=1}^n (Y_i-\mu)^2 = SS + n(\bar Y-\mu)^2. \]<span class="tag-n">(3)</span></div>
+
+<p>Now take expectations on both sides. On the left, each term has expectation \(\sigma^2\), so the total is \(n\sigma^2\). On the right, \(\mathbb E[n(\bar Y-\mu)^2] = n\operatorname{Var}(\bar Y) = n\cdot\sigma^2/n = \sigma^2\). Hence</p>
+
+<div class="eq">\[ n\sigma^2 = \mathbb E[SS] + \sigma^2 \quad\Longrightarrow\quad \boxed{\ \mathbb E[SS] = (n-1)\,\sigma^2\ } \]<span class="tag-n">(4)</span></div>
+
+<p>which is why \(s^2 = SS/(n-1)\) is unbiased for \(\sigma^2\), while \(SS/n\) underestimates it by the factor \((n-1)/n\). Note that the proof used no normality, only independence and finite variance. \(\blacksquare\)</p>
+
+<h3>2.3 The reading: the fit “eats” a piece of the noise</h3>
+
+<p>Equation (3) says something that holds for <em>every</em> sample, not just on average: \(SS \le \sum (Y_i-\mu)^2\). That is because \(\bar Y\) is exactly the number \(c\) that minimises \(\sum (Y_i - c)^2\). When I measure spread around a centre that was <strong>chosen to sit close to the data</strong>, the spread looks smaller than it is. The shortfall is \(n(\bar Y-\mu)^2\), and its expectation is exactly \(\sigma^2\): one unit of variance, matching one dimension of the noise absorbed by the fit.</p>
+
+<p>That is the precise meaning of “losing a degree of freedom”: <strong>the part of the noise that fell along the direction the parameter can move was folded into the estimate and vanished from the residuals</strong>. The residuals only see the noise in the directions that are left.</p>
+
+<h3>2.4 The geometry</h3>
+
+<p>Write \(\mathbf y = \bar y\,\mathbf 1 + (\mathbf y - \bar y\,\mathbf 1)\). The first piece is the orthogonal projection of \(\mathbf y\) onto the line spanned by \(\mathbf 1 = (1,\dots,1)\), of dimension 1. The second is the projection onto the orthogonal complement of that line, of dimension \(n-1\). The same holds for the error vector \(\boldsymbol\varepsilon = \mathbf y - \mu\mathbf 1\), and by Pythagoras</p>
+
+<div class="eq">\[ \|\boldsymbol\varepsilon\|^2 = \underbrace{\|\mathbf P_{\mathbf 1}\boldsymbol\varepsilon\|^2}_{n(\bar y-\mu)^2} + \underbrace{\|(\mathbf I-\mathbf P_{\mathbf 1})\boldsymbol\varepsilon\|^2}_{SS}. \]</div>
+
+<p>Because the errors are independent with equal variance, the vector \(\boldsymbol\varepsilon\) has no preferred direction: along <strong>any</strong> unit direction its component has variance \(\sigma^2\). A subspace of dimension \(d\) captures, on average, \(d\,\sigma^2\) of the noise. The line of \(\mathbf 1\) captures \(\sigma^2\); the complement captures \((n-1)\sigma^2\). Degrees of freedom are, literally, <strong>dimensions</strong>.</p>
+
+<p>If in addition the errors are normal, \(SS/\sigma^2\) is a sum of \(n-1\) squared independent standard normals (the coordinates of \(\boldsymbol\varepsilon/\sigma\) in an orthonormal basis of the complement), that is, \(SS/\sigma^2 \sim \chi^2_{n-1}\). The parameter of the chi-square is the number of dimensions.</p>
+
+<h3>2.5 A numerical check</h3>
+
+<p>I simulated 100,000 samples of size \(n=5\) from an \(N(0,1)\) and computed three estimators of \(\sigma^2 = 1\):</p>
+
+<div class="tbl-wrap"><table class="txt"><thead><tr><th scope=col>Estimator</th><th scope=col>Degrees of freedom</th><th scope=col>Mean in the simulation</th><th scope=col>Theory</th></tr></thead><tbody>
+<tr><td>\(\sum (y_i-\bar y)^2 / n\)</td><td>4, but divided by 5</td><td>0.801</td><td>\(4/5 = 0.8\)</td></tr>
+<tr><td>\(\sum (y_i-\bar y)^2 / (n-1)\)</td><td>4</td><td>1.001</td><td>1</td></tr>
+<tr><td>\(\sum (y_i-\mu)^2 / n\), with \(\mu\) <strong>known</strong></td><td>5</td><td>1.000</td><td>1</td></tr>
+</tbody></table></div>
+
+<p>The last row is the important counterpoint: when \(\mu\) is known, nothing is estimated, no constraint is placed on the deviations, and dividing by \(n\) is right. The degree of freedom is not lost because of the formula; it is lost because <strong>the centre was estimated from the same data</strong>. The variance of \(SS\) in the simulation came out at 8.02, against \(2(n-1) = 8\) for a \(\chi^2_4\).</p>
+
+<h2><span class="n">§3</span>Regression: \(p\) parameters, \(p\) degrees of freedom</h2>
+
+<h3>3.1 The same argument, in \(p\) dimensions</h3>
+
+<p>In the linear model \(\mathbf y = \mathbf X\boldsymbol\beta + \boldsymbol\varepsilon\), with \(\mathbf X\) of size \(n\times p\) and rank \(p\), and \(\boldsymbol\varepsilon\) with mean zero and covariance \(\sigma^2\mathbf I\), the fitted values are the projection of \(\mathbf y\) onto the column space of \(\mathbf X\):</p>
+
+<div class="eq">\[ \hat{\mathbf y} = \mathbf H\mathbf y,\qquad \mathbf H = \mathbf X(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top,\qquad \mathbf e = (\mathbf I-\mathbf H)\mathbf y = (\mathbf I-\mathbf H)\boldsymbol\varepsilon. \]<span class="tag-n">(5)</span></div>
+
+<p>The last equality holds because \((\mathbf I-\mathbf H)\mathbf X = \mathbf 0\): the residuals depend on the noise only. The normal equations say</p>
+
+<div class="eq">\[ \mathbf X^\top\mathbf e = \mathbf 0, \]</div>
+
+<p>which are \(p\) linear constraints on the residuals, one per parameter. The mean's constraint (2) is the case \(p=1\), \(\mathbf X = \mathbf 1\).</p>
+
+<h3>3.2 The trace argument</h3>
+
+<p>For any symmetric matrix \(\mathbf A\) and \(\boldsymbol\varepsilon\) with covariance \(\sigma^2\mathbf I\), \(\mathbb E[\boldsymbol\varepsilon^\top\mathbf A\boldsymbol\varepsilon] = \mathbb E[\operatorname{tr}(\mathbf A\boldsymbol\varepsilon\boldsymbol\varepsilon^\top)] = \operatorname{tr}(\mathbf A\,\sigma^2\mathbf I) = \sigma^2\operatorname{tr}(\mathbf A)\). Since \(\mathbf I-\mathbf H\) is symmetric and idempotent, \(\mathbf e^\top\mathbf e = \boldsymbol\varepsilon^\top(\mathbf I-\mathbf H)\boldsymbol\varepsilon\), and</p>
+
+<div class="eq">\[ \operatorname{tr}(\mathbf H) = \operatorname{tr}\big((\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf X\big) = \operatorname{tr}(\mathbf I_p) = p \quad\Longrightarrow\quad \boxed{\ \mathbb E[RSS] = \sigma^2(n-p)\ } \]<span class="tag-n">(6)</span></div>
+
+<p>The trace of a projection is the dimension of the space it projects onto. \(\mathbf H\) projects onto a space of dimension \(p\) and takes \(p\sigma^2\) of the noise with it; \(\mathbf I - \mathbf H\) projects onto the complement, of dimension \(n-p\), and that is all the residuals see. \(\blacksquare\)</p>
+
+<h3>3.3 What follows</h3>
+
+<ul>
+<li><strong>The variance estimator</strong> is \(s^2 = RSS/(n-p)\), unbiased by equation (6).</li>
+<li><strong>With normal errors</strong>, \(RSS/\sigma^2\sim\chi^2_{n-p}\) and it is independent of \(\hat{\boldsymbol\beta}\), because \(\hat{\boldsymbol\beta}\) depends on \(\mathbf H\boldsymbol\varepsilon\) and the residuals on \((\mathbf I-\mathbf H)\boldsymbol\varepsilon\), which live in orthogonal subspaces (Cochran's theorem).</li>
+<li><strong>Hence Student's \(t\).</strong> \((\hat\beta_j-\beta_j)/\widehat{\text{se}}(\hat\beta_j)\) is a standard normal divided by the square root of an independent \(\chi^2_{n-p}/(n-p)\): a \(t_{n-p}\). The degrees of freedom of the \(t\) are the degrees of freedom with which \(\sigma^2\) was estimated.</li>
+</ul>
+
+<p>And why do few degrees of freedom make the \(t\)'s tails heavier? Because \(s^2\) is a noisy estimate of \(\sigma^2\): with normal errors, \(\operatorname{Var}(s^2) = 2\sigma^4/(n-p)\). With few dimensions left, \(s\) sometimes comes out small by chance, the \(t\) statistic blows up, and the critical value has to be larger to compensate:</p>
+
+<div class="tbl-wrap"><table><thead><tr><th scope=col>degrees of freedom</th><th scope=col>1</th><th scope=col>2</th><th scope=col>3</th><th scope=col>5</th><th scope=col>10</th><th scope=col>30</th><th scope=col>100</th><th scope=col>\(\infty\)</th></tr></thead><tbody>
+<tr><td>\(t_{0.975}\)</td><td>12.71</td><td>4.30</td><td>3.18</td><td>2.57</td><td>2.23</td><td>2.04</td><td>1.98</td><td>1.96</td></tr>
+</tbody></table></div>
+
+<h2><span class="n">§4</span>More parameters: spending degrees of freedom</h2>
+
+<p>To see the effect of each extra parameter isolated from any real signal, I set up the worst case possible: \(n = 20\) observations of <strong>pure noise</strong>, \(y_i \sim N(0,1)\), and a regression with an intercept and \(p-1\) covariates that are also pure noise, with no relation to \(y\) at all. I varied \(p\) from 1 to 20 and repeated 20,000 times for each \(p\). Besides the fit, I drew a second \(y\) with the same covariates and fresh noise, to measure the error on data the model had not seen.</p>
+
+<div class="tbl-wrap"><table><thead><tr><th scope=col>\(p\)</th><th scope=col>mean \(RSS\)</th><th scope=col>\(n-p\)</th><th scope=col>mean \(R^2\)</th><th scope=col>\(\frac{p-1}{n-1}\)</th><th scope=col>training error \(RSS/n\)</th><th scope=col>error on new data</th><th scope=col>\(\frac{n+p}{n}\)</th></tr></thead><tbody>
+<tr><td>1</td><td>19.06</td><td>19</td><td>0.000</td><td>0.000</td><td>0.953</td><td>1.048</td><td>1.050</td></tr>
+<tr><td>2</td><td>17.97</td><td>18</td><td>0.053</td><td>0.053</td><td>0.898</td><td>1.100</td><td>1.100</td></tr>
+<tr><td>5</td><td>15.02</td><td>15</td><td>0.210</td><td>0.211</td><td>0.751</td><td>1.250</td><td>1.250</td></tr>
+<tr><td>10</td><td>10.00</td><td>10</td><td>0.474</td><td>0.474</td><td>0.500</td><td>1.504</td><td>1.500</td></tr>
+<tr><td>15</td><td>4.99</td><td>5</td><td>0.737</td><td>0.737</td><td>0.249</td><td>1.742</td><td>1.750</td></tr>
+<tr><td>19</td><td>1.00</td><td>1</td><td>0.948</td><td>0.947</td><td>0.050</td><td>1.946</td><td>1.950</td></tr>
+<tr><td>20</td><td>0.00</td><td>0</td><td>1.000</td><td>1.000</td><td>0.000</td><td>2.002</td><td>2.000</td></tr>
+</tbody></table></div>
+
+<figure class="panel">
+  <div class="panel-h"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>mean error per observation × number of parameters</span><span>simulation · 20,000 replicates per p</span></div>
+  <div class="panel-b chart">
+<svg viewBox="0 0 640 336" role="img" aria-label="Each parameter with no signal takes σ²/n off training and adds σ²/n on new data">
+  <text x="0" y="18" class="t-strong" style="font-size:13px">Each parameter with no signal takes σ²/n off training and adds σ²/n on new data</text>
+  <text x="0" y="36">n = 20, y and covariates are pure noise, σ² = 1 · dots: simulation · lines: theory</text>
+  <g transform="translate(0 52)"><line x1="0" x2="18" y1="0" y2="0" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="5 3"/><circle cx="9" cy="0" r="4" fill="var(--c-amber)"/><text x="24" y="4">new data</text><line x1="130" x2="148" y1="0" y2="0" stroke="var(--c-teal)" stroke-width="2"/><circle cx="139" cy="0" r="4" fill="var(--c-teal)"/><text x="154" y="4">training</text><line x1="240" x2="258" y1="0" y2="0" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="2 3"/><text x="264" y="4">true σ²</text></g>
+  <line x1="64" x2="500" y1="290.0" y2="290.0" stroke="var(--line)"/>
+  <text x="56" y="294.0" text-anchor="end">0.0</text>
+  <line x1="64" x2="500" y1="237.6" y2="237.6" stroke="var(--line)"/>
+  <text x="56" y="241.6" text-anchor="end">0.5</text>
+  <line x1="64" x2="500" y1="185.2" y2="185.2" stroke="var(--line)"/>
+  <text x="56" y="189.2" text-anchor="end">1.0</text>
+  <line x1="64" x2="500" y1="132.9" y2="132.9" stroke="var(--line)"/>
+  <text x="56" y="136.9" text-anchor="end">1.5</text>
+  <line x1="64" x2="500" y1="80.5" y2="80.5" stroke="var(--line)"/>
+  <text x="56" y="84.5" text-anchor="end">2.0</text>
+  <line x1="64" x2="500" y1="290" y2="290" class="ax"/>
+  <text x="64.0" y="306" text-anchor="middle">1</text>
+  <text x="155.8" y="306" text-anchor="middle">5</text>
+  <text x="270.5" y="306" text-anchor="middle">10</text>
+  <text x="385.3" y="306" text-anchor="middle">15</text>
+  <text x="500.0" y="306" text-anchor="middle">20</text>
+  <text x="282" y="326" text-anchor="middle">number of parameters p (including intercept)</text>
+  <line x1="64" x2="500" y1="185.2" y2="185.2" stroke="var(--text-3)" stroke-dasharray="2 3"/>
+  <line x1="64.0" y1="180.0" x2="500.0" y2="80.5" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="64.0" y1="190.5" x2="500.0" y2="290.0" stroke="var(--c-teal)" stroke-width="2"/>
+  <line x1="282.5" x2="282.5" y1="132.9" y2="237.6" stroke="var(--text-2)"/><line x1="278.5" x2="286.5" y1="132.9" y2="132.9" stroke="var(--text-2)"/><line x1="278.5" x2="286.5" y1="237.6" y2="237.6" stroke="var(--text-2)"/>
+  <text x="290.5" y="201.2" class="t-strong">2pσ²/n = 1</text>
+  <g fill="var(--c-amber)" stroke="var(--bg-raised)" stroke-width="2">
+    <circle cx="64.0" cy="180.2" r="4.5"><title>p = 1 · new data: 1.048</title></circle>
+    <circle cx="86.9" cy="174.8" r="4.5"><title>p = 2 · new data: 1.100</title></circle>
+    <circle cx="109.9" cy="169.3" r="4.5"><title>p = 3 · new data: 1.152</title></circle>
+    <circle cx="132.8" cy="164.2" r="4.5"><title>p = 4 · new data: 1.201</title></circle>
+    <circle cx="155.8" cy="159.0" r="4.5"><title>p = 5 · new data: 1.250</title></circle>
+    <circle cx="178.7" cy="154.1" r="4.5"><title>p = 6 · new data: 1.297</title></circle>
+    <circle cx="201.7" cy="148.8" r="4.5"><title>p = 7 · new data: 1.348</title></circle>
+    <circle cx="224.6" cy="143.6" r="4.5"><title>p = 8 · new data: 1.397</title></circle>
+    <circle cx="247.6" cy="137.9" r="4.5"><title>p = 9 · new data: 1.452</title></circle>
+    <circle cx="270.5" cy="132.4" r="4.5"><title>p = 10 · new data: 1.504</title></circle>
+    <circle cx="293.5" cy="127.3" r="4.5"><title>p = 11 · new data: 1.553</title></circle>
+    <circle cx="316.4" cy="122.5" r="4.5"><title>p = 12 · new data: 1.599</title></circle>
+    <circle cx="339.4" cy="118.2" r="4.5"><title>p = 13 · new data: 1.640</title></circle>
+    <circle cx="362.3" cy="112.4" r="4.5"><title>p = 14 · new data: 1.695</title></circle>
+    <circle cx="385.3" cy="107.5" r="4.5"><title>p = 15 · new data: 1.742</title></circle>
+    <circle cx="408.2" cy="101.6" r="4.5"><title>p = 16 · new data: 1.798</title></circle>
+    <circle cx="431.2" cy="96.5" r="4.5"><title>p = 17 · new data: 1.847</title></circle>
+    <circle cx="454.1" cy="90.2" r="4.5"><title>p = 18 · new data: 1.907</title></circle>
+    <circle cx="477.1" cy="86.1" r="4.5"><title>p = 19 · new data: 1.946</title></circle>
+    <circle cx="500.0" cy="80.3" r="4.5"><title>p = 20 · new data: 2.002</title></circle>
+  </g>
+  <g fill="var(--c-teal)" stroke="var(--bg-raised)" stroke-width="2">
+    <circle cx="64.0" cy="190.2" r="4.5"><title>p = 1 · training: 0.953</title></circle>
+    <circle cx="86.9" cy="195.9" r="4.5"><title>p = 2 · training: 0.898</title></circle>
+    <circle cx="109.9" cy="200.8" r="4.5"><title>p = 3 · training: 0.851</title></circle>
+    <circle cx="132.8" cy="206.3" r="4.5"><title>p = 4 · training: 0.799</title></circle>
+    <circle cx="155.8" cy="211.3" r="4.5"><title>p = 5 · training: 0.751</title></circle>
+    <circle cx="178.7" cy="216.8" r="4.5"><title>p = 6 · training: 0.699</title></circle>
+    <circle cx="201.7" cy="221.8" r="4.5"><title>p = 7 · training: 0.651</title></circle>
+    <circle cx="224.6" cy="227.2" r="4.5"><title>p = 8 · training: 0.599</title></circle>
+    <circle cx="247.6" cy="232.4" r="4.5"><title>p = 9 · training: 0.550</title></circle>
+    <circle cx="270.5" cy="237.6" r="4.5"><title>p = 10 · training: 0.500</title></circle>
+    <circle cx="293.5" cy="242.9" r="4.5"><title>p = 11 · training: 0.450</title></circle>
+    <circle cx="316.4" cy="248.2" r="4.5"><title>p = 12 · training: 0.399</title></circle>
+    <circle cx="339.4" cy="253.3" r="4.5"><title>p = 13 · training: 0.350</title></circle>
+    <circle cx="362.3" cy="258.6" r="4.5"><title>p = 14 · training: 0.300</title></circle>
+    <circle cx="385.3" cy="263.9" r="4.5"><title>p = 15 · training: 0.249</title></circle>
+    <circle cx="408.2" cy="269.2" r="4.5"><title>p = 16 · training: 0.199</title></circle>
+    <circle cx="431.2" cy="274.4" r="4.5"><title>p = 17 · training: 0.149</title></circle>
+    <circle cx="454.1" cy="279.4" r="4.5"><title>p = 18 · training: 0.101</title></circle>
+    <circle cx="477.1" cy="284.8" r="4.5"><title>p = 19 · training: 0.050</title></circle>
+    <circle cx="500.0" cy="290.0" r="4.5"><title>p = 20 · training: 0.000</title></circle>
+  </g>
+  <text x="510" y="84.5" class="t-strong">new data · 2.00</text>
+  <text x="510" y="294.0" class="t-strong">training · 0</text>
+</svg>
+  </div>
+  <figcaption style="padding:0 18px 16px">Dots are simulated means; lines are \((n+p)/n\) and \((n-p)/n\). Both curves start at \(\sigma^2 = 1\) and pull apart at the same rate: at \(p = 10\) the gap is already \(2p\sigma^2/n = 1\); at \(p = n\) training error hits zero and the error on new data doubles.</figcaption>
+</figure>
+
+<p>Four things show up in the table, and all of them follow directly from §2 and §3:</p>
+
+<ol>
+<li><strong>Each parameter removes exactly \(\sigma^2\) from the residual sum of squares</strong>, even when it is pure noise. That is equation (6): \(RSS\) falls in a straight line, from 19 to 0.</li>
+<li><strong>\(R^2\) rises with no signal at all.</strong> Under pure noise, \(R^2\) follows a \(\text{Beta}\big(\tfrac{p-1}{2}, \tfrac{n-p}{2}\big)\), with mean \((p-1)/(n-1)\). With 10 useless covariates and 20 observations, the model “explains” 47% of the variance on average.</li>
+<li><strong>With \(p = n\), the fit is perfect and nothing is left.</strong> \(RSS = 0\), \(R^2 = 1\) and \(s^2 = 0/0\). There is no dimension left to estimate the noise: the model has as many parameters as data points and reproduces any \(\mathbf y\), noise included. No inference is possible.</li>
+<li><strong>The error on new data rises by as much as the training error falls.</strong> That is the real cost of spending degrees of freedom.</li>
+</ol>
+
+<h3>4.1 Proof of item 4: optimism</h3>
+
+<p>Let \(\mathbf y^* = \mathbf X\boldsymbol\beta + \boldsymbol\varepsilon^*\) be a new response with the same covariates and independent noise. Since \(\hat{\mathbf y} = \mathbf X\boldsymbol\beta + \mathbf H\boldsymbol\varepsilon\), the prediction error is \(\mathbf y^* - \hat{\mathbf y} = \boldsymbol\varepsilon^* - \mathbf H\boldsymbol\varepsilon\), and the two pieces are independent:</p>
+
+<div class="eq">\[ \mathbb E\|\mathbf y^*-\hat{\mathbf y}\|^2 = \mathbb E\|\boldsymbol\varepsilon^*\|^2 + \mathbb E\|\mathbf H\boldsymbol\varepsilon\|^2 = n\sigma^2 + p\sigma^2. \]</div>
+
+<p>Comparing with the training error, \(\mathbb E\|\mathbf y-\hat{\mathbf y}\|^2 = (n-p)\sigma^2\):</p>
+
+<div class="eq">\[ \underbrace{\frac{(n+p)\,\sigma^2}{n}}_{\text{new data}} - \underbrace{\frac{(n-p)\,\sigma^2}{n}}_{\text{training}} = \frac{2p\,\sigma^2}{n}. \]<span class="tag-n">(7)</span></div>
+
+<p>The \(p\sigma^2\) of noise the fit “ate” shows up twice: it disappears from the training error and reappears in the error on new data, because the model learned noise that will not repeat. The same parameter that improves the fit by \(\sigma^2/n\) worsens prediction by \(\sigma^2/n\), when it carries no signal.</p>
+
+<h3>4.2 The corrections built on this count</h3>
+
+<p>Many of the classic model-selection tools are equation (7) turned into a formula:</p>
+
+<ul>
+<li><strong>Adjusted \(R^2\):</strong> \(1 - \dfrac{RSS/(n-p)}{TSS/(n-1)}\). It swaps sums of squares for variances with the right degrees of freedom; under pure noise it stays around zero instead of climbing with \(p\).</li>
+<li><strong>Mallows' \(C_p\):</strong> \(\dfrac{RSS}{n} + \dfrac{2p\,\hat\sigma^2}{n}\). It adds the estimated optimism to the training error and becomes an estimate of the error on new data.</li>
+<li><strong>AIC:</strong> \(-2\ell(\hat{\boldsymbol\theta}) + 2p\). The same penalty of \(2\) per parameter, now on the log-likelihood scale and for any regular model.</li>
+</ul>
+
+<p>Degrees of freedom work, then, like a <strong>currency</strong>: the fit buys lower training error with them, and the penalties charge the price back.</p>
+
+<h2><span class="n">§5</span>Fewer parameters: constraints give degrees of freedom back</h2>
+
+<h3>5.1 The \(F\) test as bookkeeping</h3>
+
+<p>Imposing a constraint is the opposite move. Take \(q\) independent linear constraints \(\mathbf C\boldsymbol\beta = \mathbf 0\) (for example \(\beta_3 = \beta_4 = 0\), or \(\beta_1 = \beta_2\)). The restricted model has \(p-q\) free parameters and its residuals have \(n-p+q\) degrees of freedom. The restricted model's space, of dimension \(p-q\), sits inside the full model's, of dimension \(p\), and the difference between the sums of squares is the projection of \(\mathbf y\) onto the \(q\)-dimensional piece between them:</p>
+
+<div class="eq">\[ RSS_0 - RSS_1 = \|(\mathbf H_1-\mathbf H_0)\,\mathbf y\|^2,\qquad \operatorname{tr}(\mathbf H_1-\mathbf H_0) = p - (p-q) = q. \]</div>
+
+<p>If the constraints are true, that piece holds only noise, and by the same trace argument its expectation is \(q\sigma^2\). With normal errors it is \(\sigma^2\chi^2_q\), independent of \(RSS_1\). Hence the statistic</p>
+
+<div class="eq">\[ F = \frac{\big(RSS_0-RSS_1\big)/q}{RSS_1/(n-p)} \sim F_{q,\;n-p}. \]<span class="tag-n">(8)</span></div>
+
+<p>The two parameters of the \(F\) are the two dimension counts: \(q\) degrees of freedom returned by the constraints in the numerator and \(n-p\) left over to estimate the noise in the denominator. To check, I simulated \(n=30\), \(p=5\) and \(q=2\) true constraints, 20,000 times: the mean difference between the sums of squares was 1.98 (theory: \(q\sigma^2 = 2\)), the mean \(RSS_1\) was 25.07 (theory: \(n-p = 25\)) and the test rejected \(H_0\) 4.74% of the time at the 5% level.</p>
+
+<h3>5.2 The same bookkeeping in familiar places</h3>
+
+<div class="tbl-wrap"><table class="txt"><thead><tr><th scope=col>Situation</th><th scope=col>Dimensions</th><th scope=col>What is estimated or constrained</th><th scope=col>Degrees of freedom</th></tr></thead><tbody>
+<tr><td>Variance with \(\mu\) known</td><td>\(n\)</td><td>nothing</td><td>\(n\)</td></tr>
+<tr><td>Sample variance</td><td>\(n\)</td><td>the mean</td><td>\(n-1\)</td></tr>
+<tr><td>Regression with \(p\) coefficients</td><td>\(n\)</td><td>\(p\) coefficients</td><td>\(n-p\)</td></tr>
+<tr><td>ANOVA with \(k\) groups</td><td>\(n\)</td><td>grand mean; \(k\) group means</td><td>total \(n-1\) = between \(k-1\) + within \(n-k\)</td></tr>
+<tr><td>Chi-square test of independence, \(r\times c\) table</td><td>\(rc\) cells</td><td>fixed total (1), row margins (\(r-1\)), column margins (\(c-1\))</td><td>\(rc - 1 - (r-1) - (c-1) = (r-1)(c-1)\)</td></tr>
+<tr><td>Chi-square goodness of fit to a distribution with \(m\) estimated parameters, \(K\) classes</td><td>\(K\) classes</td><td>fixed total (1) and \(m\) parameters</td><td>\(K-1-m\)</td></tr>
+</tbody></table></div>
+
+<p>The chi-square row has a good story behind it. Karl Pearson used \(rc-1\) degrees of freedom for the contingency table, without discounting the estimated margins. Fisher showed in 1922 that the estimated margins are constraints and that the right count is \((r-1)(c-1)\). In a \(2\times 2\) table the difference is between 3 degrees of freedom and 1, which changes the p-value completely. It was one of the first times “estimated parameter = lost degree of freedom” became an explicit rule.</p>
+
+<h2><span class="n">§6</span>When degrees of freedom are not whole numbers</h2>
+
+<h3>6.1 The general definition</h3>
+
+<p>The count “\(n\) minus the number of parameters” relies on the fit being a projection. For methods that shrink, smooth or select, it stops working, and the definition that generalises is Efron's (1986):</p>
+
+<div class="eq">\[ \text{df}(\hat{\mathbf y}) = \frac{1}{\sigma^2}\sum_{i=1}^n \operatorname{Cov}(\hat y_i,\ y_i). \]<span class="tag-n">(9)</span></div>
+
+<p>It measures <strong>how much each fitted value follows its own observation</strong>. If the fit ignores \(y_i\), the covariance is zero; if it copies \(y_i\), it is \(\sigma^2\). In linear regression, \(\operatorname{Cov}(\mathbf H\mathbf y, \mathbf y) = \sigma^2\mathbf H\), and (9) gives \(\operatorname{tr}(\mathbf H) = p\), recovering the earlier count. And the optimism result still holds with this definition: for squared loss, the expected gap between the error on new data and the training error is \(2\sigma^2\,\text{df}/n\), equation (7) with \(\text{df}\) in place of \(p\).</p>
+
+<h3>6.2 Ridge: continuous degrees of freedom</h3>
+
+<p>For any linear smoother \(\hat{\mathbf y} = \mathbf S\mathbf y\), definition (9) gives \(\text{df} = \operatorname{tr}(\mathbf S)\). In ridge regression, with \(d_1,\dots,d_p\) the singular values of \(\mathbf X\),</p>
+
+<div class="eq">\[ \text{df}(\lambda) = \operatorname{tr}\big(\mathbf X(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\big) = \sum_{j=1}^p \frac{d_j^2}{d_j^2+\lambda}. \]</div>
+
+<p>Each direction counts between 0 and 1: fully if \(\lambda\) is small relative to \(d_j^2\), hardly at all if it is large. For a simulated \(50\times 10\) matrix \(\mathbf X\), the effective degrees of freedom are:</p>
+
+<div class="tbl-wrap"><table><thead><tr><th scope=col>\(\lambda\)</th><th scope=col>0</th><th scope=col>1</th><th scope=col>10</th><th scope=col>50</th><th scope=col>200</th><th scope=col>1000</th></tr></thead><tbody>
+<tr><td>effective df</td><td>10.00</td><td>9.75</td><td>8.02</td><td>4.66</td><td>1.89</td><td>0.46</td></tr>
+</tbody></table></div>
+
+<p>This is how a continuous hyperparameter controls complexity: instead of choosing how many parameters to use, it decides <strong>how much</strong> of each direction the fit may absorb. Smoothing splines and loess work the same way, and it is common to set the smoothing by its effective degrees of freedom rather than by \(\lambda\). I wrote more about choosing these values in <a href="{note:hyperparameters}">Hyperparameters for statisticians</a>.</p>
+
+<h3>6.3 Where the naive count misleads</h3>
+
+<ul>
+<li><strong>Variable selection.</strong> If I try 50 covariates and keep the best 3, the final model has 3 coefficients but has spent far more than 3 degrees of freedom: the choice also used the data. By definition (9), the fitted values follow \(\mathbf y\) much more closely than a model with 3 fixed parameters would. Ye (1998) called this generalised degrees of freedom. The \(R^2\) and p-values of the final model, computed as if the 3 had been chosen in advance, are optimistic.</li>
+<li><strong>Lasso.</strong> Here the surprise goes the other way: although it also selects variables, the number of non-zero coefficients is an unbiased estimator of the lasso's degrees of freedom (Zou, Hastie and Tibshirani, 2007). The shrinkage exactly offsets the selection.</li>
+<li><strong>Mixed models.</strong> With random effects there is no exact count for the denominator of the \(t\) and \(F\) tests, and approximations (Satterthwaite, Kenward–Roger) give fractional degrees of freedom.</li>
+<li><strong>GLMs.</strong> The residual deviance has \(n-p\) degrees of freedom, but the \(\chi^2_{n-p}\) approximation is asymptotic, and for individual binary data it does not hold at all.</li>
+</ul>
+
+<h2><span class="n">§7</span>Summary</h2>
+
+<ol>
+<li><strong>A degree of freedom is a dimension.</strong> It is the number of directions in which the data (or residual) vector can still vary.</li>
+<li><strong>Estimating a parameter from the data themselves imposes a constraint on the residuals</strong> (\(\sum e_i = 0\), \(\mathbf X^\top\mathbf e = \mathbf 0\)) and takes one dimension away from them.</li>
+<li><strong>That dimension takes with it, on average, exactly \(\sigma^2\) of the noise.</strong> That is why the divisor is \(n-p\), not \(n\). The same number reappears as the parameter of the \(\chi^2\), the \(t\) and the \(F\).</li>
+<li><strong>True constraints give degrees of freedom back</strong>, and they are what the \(F\) test measures. Knowing a parameter instead of estimating it is the simplest constraint.</li>
+<li><strong>Spending degrees of freedom has a price:</strong> each one lowers the training error by \(\sigma^2/n\) and, if it carries no signal, raises the error on new data by the same amount. Adjusted \(R^2\), \(C_p\) and AIC are this count.</li>
+<li><strong>Beyond projections,</strong> degrees of freedom are \(\sum\operatorname{Cov}(\hat y_i, y_i)/\sigma^2\), can be fractional (ridge, splines) and can be much larger than the number of coefficients (variable selection).</li>
+</ol>
+
+<h2><span class="n">§8</span>Further reading</h2>
+
+<ul>
+<li>H. M. Walker (1940). <em>Degrees of freedom</em>. Journal of Educational Psychology, 31(4), 253–269. A classic, geometric explanation of the concept.</li>
+<li>R. A. Fisher (1922). <em>On the interpretation of χ² from contingency tables, and the calculation of P</em>. Journal of the Royal Statistical Society, 85(1), 87–94. The correction to the chi-square's degrees of freedom.</li>
+<li>B. Efron (1986). <em>How biased is the apparent error rate of a prediction rule?</em> Journal of the American Statistical Association, 81(394), 461–470. The covariance definition and optimism.</li>
+<li>J. Ye (1998). <em>On measuring and correcting the effects of data mining and model selection</em>. Journal of the American Statistical Association, 93(441), 120–131.</li>
+<li>H. Zou, T. Hastie and R. Tibshirani (2007). <em>On the “degrees of freedom” of the lasso</em>. The Annals of Statistics, 35(5), 2173–2192.</li>
+<li>T. Hastie, R. Tibshirani and J. Friedman (2009). <em>The Elements of Statistical Learning</em>, 2nd ed., sections 3.4 and 7.4–7.6. Springer.</li>
+</ul>

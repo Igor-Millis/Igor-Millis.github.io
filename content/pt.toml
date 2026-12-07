@@ -973,6 +973,16 @@ date = "2026-11-13"
 minutes = 30
 abstract = "O λ da ridge, a largura de banda e o span do loess são hiperparâmetros, e a estatística os escolhe há 50 anos. O que eles são, por que não dá para estimá-los junto com os parâmetros, como CV, GCV, AIC e REML se comparam numa simulação, e como grade, busca aleatória, otimização bayesiana e successive halving otimizam muitos de uma vez — com o viés de escolher o melhor de muitos."
 
+[research.notes.degrees-of-freedom]
+title = "Graus de liberdade, de onde vem a conta"
+seo_title = "Graus de liberdade: por que estimar um parâmetro custa um grau de liberdade, por que restrições devolvem e o que isso faz com o ajuste e a previsão"
+description = "O que são graus de liberdade (dimensões em que os dados ainda podem variar), a demonstração de por que a variância amostral divide por n−1 e a regressão por n−p (decomposição da soma de quadrados e traço da matriz chapéu), simulações com parâmetros de ruído puro mostrando R² subindo e o erro em dados novos crescendo 2pσ²/n, o teste F como contabilidade de restrições, o qui-quadrado (r−1)(c−1) e graus de liberdade efetivos da ridge."
+kind = "estatística · inferência"
+tags = ["Estatística", "Inferência", "Modelagem", "Simulação"]
+date = "2026-12-01"
+minutes = 18
+abstract = "Por que estimar um parâmetro custa exatamente um grau de liberdade? Porque cria uma restrição sobre os resíduos, e essa dimensão leva junto σ² do ruído. As demonstrações para a média e para a regressão, o que acontece quando gastamos graus de liberdade (R² subindo sem sinal, erro em dados novos crescendo), como restrições os devolvem no teste F e no qui-quadrado, e graus de liberdade fracionários na ridge."
+
 [research.notes.gamma-log-link]
 title = "A Gama, a normal e a ligação log"
 seo_title = "Distribuição Gama em MLG: aproximação normal quando a precisão cresce e por que a ligação log faz o IRLS virar mínimos quadrados ordinários"

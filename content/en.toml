@@ -973,6 +973,16 @@ date = "2026-11-13"
 minutes = 30
 abstract = "The ridge λ, the bandwidth and the loess span are hyperparameters, and statistics has been choosing them for 50 years. What they are, why they cannot be estimated with the parameters, how CV, GCV, AIC and REML compare in a simulation, and how grid, random search, Bayesian optimisation and successive halving tune many at once — with the bias of picking the best of many."
 
+[research.notes.degrees-of-freedom]
+title = "Degrees of freedom, where the count comes from"
+seo_title = "Degrees of freedom: why estimating a parameter costs one, why constraints give it back, and what that does to fit and prediction"
+description = "What degrees of freedom are (dimensions in which the data can still vary), proofs of why the sample variance divides by n−1 and regression by n−p (sum-of-squares decomposition and the trace of the hat matrix), simulations with pure-noise parameters showing R² climbing and the error on new data growing by 2pσ²/n, the F test as constraint bookkeeping, the (r−1)(c−1) of the chi-square and ridge's effective degrees of freedom."
+kind = "statistics · inference"
+tags = ["Statistics", "Inference", "Modeling", "Simulation"]
+date = "2026-12-01"
+minutes = 18
+abstract = "Why does estimating a parameter cost exactly one degree of freedom? Because it creates a constraint on the residuals, and that dimension takes σ² of the noise with it. The proofs for the mean and for regression, what happens as degrees of freedom are spent (R² rising with no signal, error on new data growing), how constraints give them back in the F and chi-square tests, and fractional degrees of freedom in ridge."
+
 [research.notes.gamma-log-link]
 title = "The gamma, the normal and the log link"
 seo_title = "The gamma distribution in GLMs: the normal approximation as precision grows, and why the log link turns IRLS into ordinary least squares"
