@@ -24,6 +24,7 @@ ROUTES: dict[str, str] = {
     "readmission": "/work/diabetes-readmission/",
     "fittrack": "/work/fittrack-ai/",
     "dengue": "/work/dengue-logistic-regression/",
+    "treino": "/work/treino-sql/",
     "research": "/research/",
 }
 

@@ -54,6 +54,7 @@ def build() -> int:
             "readmission": pages.readmission(site, lang),
             "fittrack": pages.fittrack(site, lang),
             "dengue": pages.dengue(site, lang),
+            "treino": pages.treino(site, lang),
             "research": pages.research(site, lang),
         }
         for slug in NOTES:

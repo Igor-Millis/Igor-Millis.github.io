@@ -41,7 +41,7 @@ def project_rows(site: Site, lang: str) -> str:
     rows = []
     for n, key, k in (("01", "readmission", "readmission"), ("02", "edudata", "edudata"), ("03", "credit", "credit"),
                       ("04", "recommender", "recommender"), ("05", "fittrack", "fittrack"),
-                      ("06", "dengue", "dengue")):
+                      ("06", "dengue", "dengue"), ("07", "treino", "treino")):
         p = c[k]
         rows.append(f"""<a class="row rv" href="{site.url(lang, key)}">
   <span class="n">{n}</span>
@@ -257,8 +257,9 @@ def work(site: Site, lang: str) -> str:
 
 def _project_head(site: Site, lang: str, p: dict, repo: str, demo: str | None = None) -> str:
     ui = site.content[lang]["ui"]
+    note = p.get("demo_note", ui["demo_note"])
     cta = (f'<p style="margin-top:20px"><a class="btn-ghost" href="{demo}" rel="noopener">{esc(ui["demo_cta"])} ↗</a>'
-           f' <span class="cap" style="margin-left:8px">{esc(ui["demo_note"])}</span></p>') if demo else ""
+           f' <span class="cap" style="margin-left:8px">{esc(note)}</span></p>') if demo else ""
     head = page_head(f'<a href="{site.url(lang, "work")}" style="text-decoration:none">{esc(ui["back_work"])}</a> · {esc(p["kicker"])}',
                      esc(p["name"]), esc(p["summary"]), tags(p["tags"]) + cta)
     overview = f"""<section class="sec overview" style="padding-top:48px">
@@ -594,6 +595,26 @@ def fittrack(site: Site, lang: str) -> str:
         body += section(esc(p[f"s{i}_label"]), esc(p[f"s{i}_title"]), content)
     return page(site, lang, "fittrack", title=p["title"], description=p["description"], body=body,
                 jsonld=_software_ld(site, lang, "fittrack", p, repo, ["Python", "SQL"]))
+
+
+def treino(site: Site, lang: str) -> str:
+    p = site.content[lang]["work"]["treino"]
+    repo, demo = p["repo"], p["demo"]
+    figs = '<div class="fig-grid">' + "".join(
+        f'<figure><img src="{site.asset("img/" + src)}" width="1440" height="1000" loading="lazy" decoding="async" '
+        f'alt="{attr(cap)}"><figcaption>fig. {i + 1} — {esc(cap)}</figcaption></figure>'
+        for i, (src, cap) in enumerate(p["figs"])
+    ) + "</div>"
+    body = _project_head(site, lang, p, repo, demo)
+    i = 1
+    while f"s{i}_label" in p:
+        content = f'<div class="prose">{p[f"s{i}_body"]}</div>'
+        if p.get(f"s{i}_figs"):
+            content += figs
+        body += section(esc(p[f"s{i}_label"]), esc(p[f"s{i}_title"]), content)
+        i += 1
+    return page(site, lang, "treino", title=p["title"], description=p["description"], body=body,
+                jsonld=_software_ld(site, lang, "treino", p, repo, ["SQL", "JavaScript", "Python"]))
 
 
 def moved(site: Site, lang: str, key: str) -> str:

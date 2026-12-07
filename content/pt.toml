@@ -857,6 +857,90 @@ s7_body = '''<ul>
 <div class="note"><strong>Próximos passos.</strong> Com mais dados, vale verificar se o setor 1 e o setor 2 devem ser modelados separadamente. Aqui nenhuma interação idade × setor foi detectada, mas com 196 indivíduos esses testes têm pouco poder; uma amostra maior pode mostrar que a curva de idade ou os demais efeitos diferem entre os setores.</div>'''
 
 
+[work.treino]
+title = "Treino SQL — app de navegador para aprender SQL do zero, com 60 exercícios conferidos automaticamente"
+description = "App em português que roda SQLite no navegador (sql.js/WebAssembly): 3 bancos com restrições e casos de borda de propósito, 60 exercícios do SELECT às funções de janela, DDL e DML, conferência pelo resultado e não pelo texto, diagrama das tabelas e progresso salvo no navegador. Sem servidor, funciona no celular."
+name = "Treino SQL"
+kicker = "educação · sql no navegador"
+summary = "Um lugar para treinar SQL do zero, no navegador ou no celular: você escreve a consulta, executa num banco de verdade e o app confere o seu resultado contra o gabarito — aceitando qualquer forma correta de escrever."
+tags = ["SQL", "SQLite", "WebAssembly", "JavaScript", "Python"]
+meta = ["60 exercícios", "3 bancos · 14 tabelas"]
+repo = "https://github.com/Igor-Millis/treino-sql"
+demo = "https://igor-millis.github.io/treino-sql/"
+demo_note = "roda no navegador, sem login · interface em português"
+spec = [
+  ["banco", "SQLite 3.49 via sql.js (WebAssembly) · executa no navegador"],
+  ["dados", "3 bancos fictícios gerados em Python com semente fixa · 14 tabelas, 1.371 linhas"],
+  ["exercícios", "60 · 18 fáceis, 34 médios, 8 intermediários · gabarito e dica de MySQL"],
+  ["conferência", "resultado do aluno × gabarito, numa cópia limpa do banco"],
+  ["persistência", "IndexedDB · banco alterado, histórico e progresso"],
+  ["status", "online no GitHub Pages · funciona no celular"],
+]
+stats = [
+  ["60", "exercícios com gabarito testado"],
+  ["14", "tabelas em 3 bancos"],
+  ["1.371", "linhas de dados fictícios"],
+  ["0", "servidores · tudo no navegador"],
+]
+
+s1_label = "01 · problema"
+s1_title = "Treinar SQL sem instalar nada"
+s1_body = '''<p>SQL se aprende escrevendo consultas, vendo o resultado e errando. Instalar um servidor MySQL ou configurar um cliente afasta quem está começando, e listas de exercícios em PDF não dizem se a resposta está certa — muito menos <em>por que</em> está errada.</p>
+<p>Fiz o Treino SQL para estudar para a prova de Banco de Dados da faculdade: abre direto no navegador, inclusive no celular, e cada exercício tem um botão que confere a resposta rodando-a num banco de verdade.</p>'''
+
+s2_label = "02 · os bancos"
+s2_title = "Dados pequenos, com as armadilhas de propósito"
+s2_body = '''<div class="tbl-wrap"><table class="txt"><thead><tr><th scope=col>Banco</th><th scope=col>Tabelas</th><th scope=col>Linhas</th></tr></thead><tbody>
+<tr><td>Escola</td><td>professores, disciplinas, turmas, alunos, notas</td><td>440</td></tr>
+<tr><td>Loja</td><td>categorias (com subcategorias), clientes, produtos, pedidos, itens_pedido</td><td>560</td></tr>
+<tr><td>Biblioteca</td><td>autores, livros, membros, emprestimos</td><td>371</td></tr>
+</tbody></table></div>
+<p>Os bancos são gerados por um script Python com semente fixa e usam PK, FK, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> e chave composta. Os casos de borda estão lá de propósito, porque é neles que as consultas parecidas dão resultados diferentes: 3 turmas sem alunos, 3 disciplinas sem professor, 9 notas e 12 emails <code>NULL</code>, 8 pedidos sem itens e 16 livros nunca emprestados.</p>
+<div class="note"><strong>Exemplo.</strong> “Professores sem disciplina” com <code>NOT EXISTS</code> devolve 4 nomes. Com <code>NOT IN (SELECT professor_id FROM disciplinas)</code> devolve <strong>0</strong>: as disciplinas sem professor colocam um <code>NULL</code> na lista, e qualquer comparação com <code>NULL</code> é desconhecida. É o tipo de erro que só aparece com dados assim.</div>'''
+
+s3_label = "03 · exercícios"
+s3_title = "Do SELECT às funções de janela"
+s3_body = '''<p>São 20 exercícios por banco, do fácil ao intermediário: <code>SELECT</code>/<code>WHERE</code>, <code>JOIN</code> e <code>LEFT JOIN</code>, <code>GROUP BY</code>/<code>HAVING</code>, subconsultas (escalar, <code>IN</code>, correlacionada, <code>EXISTS</code>), CTEs, funções de janela (<code>RANK</code>, <code>DENSE_RANK</code>, <code>ROW_NUMBER</code>, <code>LAG</code>, <code>SUM OVER</code>), DDL (<code>CREATE TABLE</code>, <code>ALTER</code>, <code>VIEW</code>) e DML (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> esbarrando numa FK).</p>
+<p>O gabarito fica escondido até você pedir, e cada exercício traz a forma do MySQL quando a sintaxe muda (<code>AUTO_INCREMENT</code>, <code>DATEDIFF</code>). O app também aceita <code>YEAR()</code>, <code>MONTH()</code>, <code>DAY()</code>, <code>DATEDIFF()</code> e <code>CURDATE()</code> como no MySQL, porque é nele que a prova é escrita.</p>'''
+
+s4_label = "04 · conferência"
+s4_title = "Confere o resultado, não o texto"
+s4_body = '''<p>Comparar o texto do SQL com o gabarito reprovaria respostas certas: há muitas formas de escrever a mesma consulta. O botão <strong>Conferir</strong> roda a resposta e o gabarito, cada um numa cópia limpa do banco, e compara os resultados:</p>
+<pre class="code">sua consulta ─► cópia limpa do banco ─┐
+gabarito     ─► cópia limpa do banco ─┴─► normaliza números (2 casas)
+                                       ─► compara como multiconjunto
+                                          (a ordem só conta se o enunciado pede ORDER BY)
+DDL / DML    ─► + consulta de verificação (tabela criada, linhas alteradas)</pre>
+<div class="tbl-wrap"><table class="txt"><thead><tr><th scope=col>Situação</th><th scope=col>O que o app diz</th></tr></thead><tbody>
+<tr><td>mesmo resultado</td><td>Certo! — mesmo com <code>NOT EXISTS</code> no lugar do <code>LEFT JOIN</code> do gabarito</td></tr>
+<tr><td>só a ordem difere</td><td>quase: confira o <code>ORDER BY</code></td></tr>
+<tr><td>colunas ou linhas a mais ou a menos</td><td>quantas o gabarito tem e quantas a sua tem, com dica (<code>WHERE</code>, <code>INNER</code> × <code>LEFT</code>, <code>HAVING</code>)</td></tr>
+<tr><td>valores diferentes</td><td>mostra uma linha esperada que faltou</td></tr>
+<tr><td>erro de SQL</td><td>a mensagem do SQLite e uma explicação em português do que costuma causá-la</td></tr>
+</tbody></table></div>'''
+
+s5_label = "05 · o app"
+s5_title = "Editor, resultado, esquema e diagrama"
+s5_body = '''<p>Editor com <code>Ctrl+Enter</code>, resultado com contagem de linhas, abas de exercícios, esquema, diagrama e histórico, e um botão para resetar o banco. O diagrama é lido do banco aberto: uma tabela criada num exercício de DDL aparece com a seta da sua FK. O banco alterado, o histórico e os exercícios feitos ficam salvos no navegador (IndexedDB).</p>'''
+s5_figs = true
+figs = [
+  ["treino-sql-consulta.webp", "Consulta com LEFT JOIN e GROUP BY no banco Escola: 12 turmas de 2026 com a quantidade de alunos, incluindo as vazias."],
+  ["treino-sql-conferir.webp", "Conferir: a resposta com NOT EXISTS é aceita, embora o gabarito use LEFT JOIN, porque o resultado é o mesmo."],
+  ["treino-sql-diagrama.webp", "Diagrama: cada caixa é uma tabela com PK, FKs e número de linhas; as setas vão da FK para a tabela referenciada."],
+]
+
+s6_label = "06 · confiabilidade"
+s6_title = "Gabaritos testados e limites"
+s6_body = '''<ul>
+<li><strong>Os 60 gabaritos são executados antes de cada build</strong> (<code>testar.py</code>): cada um num banco recém-criado e também todos em sequência no mesmo banco, conferindo que o resultado é o mesmo — os de DDL e DML ficam no fim de cada banco para não mudar os dados dos outros. O build falha se algum der erro ou vier vazio; o relatório fica no repositório. Também conferi os 60 no sql.js do navegador, com as mesmas contagens de linhas.</li>
+<li><strong>Sem servidor:</strong> o app é um único <code>index.html</code> gerado a partir de um template, com os bancos e os exercícios embutidos; o SQLite vem do CDN do sql.js.</li>
+<li><strong>Limites:</strong> roda SQLite, não MySQL — <code>CREATE USER</code>, <code>GRANT</code> e <code>ROLE</code> ficam para o papel (há um resumo em PDF no repositório); o progresso fica no navegador e não passa de um aparelho para outro; a interface é só em português.</li>
+</ul>
+<pre class="code">git clone https://github.com/Igor-Millis/treino-sql
+cd treino-sql
+python build.py      # roda os 60 gabaritos e gera index.html</pre>'''
+
+
 [research]
 title = "Artigos — Igor Millis"
 description = "Artigos e experimentos de Igor Millis: decisões estatísticas, modelagem, machine learning e implementações computacionais."
